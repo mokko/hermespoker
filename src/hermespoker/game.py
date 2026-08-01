@@ -63,7 +63,7 @@ class GameState:
     def to_dict(self) -> dict:
         return {
             "players": [_player_to_dict(p) for p in self.players],
-            "deck": [str(c) for c in self.deck.cards],
+            "deck": [c.to_str() for c in self.deck.cards],
             "pot": self.pot,
             "current_bet": self.current_bet,
             "street": self.street.value,
@@ -105,7 +105,7 @@ class GameState:
 def _player_to_dict(p: Player) -> dict:
     return {
         "name": p.name, "is_ai": p.is_ai, "stack": p.stack,
-        "hand": [str(c) for c in p.hand], "bet": p.bet,
+        "hand": [c.to_str() for c in p.hand], "bet": p.bet,
         "total_committed": p.total_committed, "folded": p.folded,
         "all_in": p.all_in, "acted": p.acted, "discarded": p.discarded,
     }

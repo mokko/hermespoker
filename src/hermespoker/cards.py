@@ -10,6 +10,10 @@ RANKS = "23456789TJQKA"
 SUITS = "shdc"
 RANK_VALUE = {r: i for i, r in enumerate(RANKS, start=2)}  # 2→2 … A→14
 
+# Emoji suit symbols for display
+SUIT_EMOJI = {"s": "♠️", "h": "♥️", "d": "♦️", "c": "♣️"}
+RANK_DISPLAY = {"T": "10"}  # T displays as 10
+
 
 @total_ordering
 class Card:
@@ -28,11 +32,16 @@ class Card:
     def from_str(cls, s: str) -> "Card":
         return cls(s[0], s[1])
 
-    def __str__(self) -> str:
+    def to_str(self) -> str:
+        """Raw format for serialization: 'Ks', 'Th', etc."""
         return self.rank + self.suit
 
+    def __str__(self) -> str:
+        rank = RANK_DISPLAY.get(self.rank, self.rank)
+        return f"{rank}{SUIT_EMOJI[self.suit]}"
+
     def __repr__(self) -> str:
-        return f"Card({self})"
+        return f"Card({self.rank}{self.suit})"
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Card) and self.rank == other.rank and self.suit == other.suit
