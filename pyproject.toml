@@ -1,0 +1,21 @@
+[build-system]
+requires = ["flit_core >=3.11"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "hermespoker"
+version = "0.1.0"
+description = "Texas Hold'em heads-up poker playable via Hermes/Telegram."
+requires-python = ">=3.10"
+dependencies = [
+    "rich>=13",
+]
+
+[project.scripts]
+poker = "hermespoker.cli:main"
+
+[tool.flit.module]
+name = "hermespoker"
+
+[tool.pytest.ini_options]
+addopts = "-q"
