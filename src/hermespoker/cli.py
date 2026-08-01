@@ -32,7 +32,7 @@ def _print_state(state: GameState, reveal: bool = False) -> None:
 
 def cmd_new(args: argparse.Namespace) -> int:
     console.print("[bold]Five-Card Draw Poker[/bold]")
-    console.print(f"Starting stack: $100. Max bet/raise: $25. Ante: $1.\n")
+    console.print(f"Starting stack: $100. Max bet/raise: $25 ($5 increments). Ante: $10.\n")
 
     # Non-interactive mode via --names
     if args.names:

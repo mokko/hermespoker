@@ -35,8 +35,8 @@ python3 -m venv .venv
 - **Game:** Five-Card Draw
 - **Players:** 2-5 (one human + AI opponents)
 - **Starting stack:** $100
-- **Ante:** $1
-- **Max bet/raise:** $25
+- **Ante:** $10
+- **Max bet/raise:** $25 ($5 increments: 5, 10, 15, 20, 25)
 - **Dealer** rotates each hand
 
 ## Play via Telegram

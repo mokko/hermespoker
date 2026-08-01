@@ -13,9 +13,10 @@ from typing import Optional
 
 from .cards import Card, Deck, hand_rank, best_five_label
 
-ANTE = 1
+ANTE = 10
 STARTING_STACK = 100
 MAX_BET = 25
+BET_INCREMENT = 5
 MAX_PLAYERS = 5
 MIN_PLAYERS = 2
 
@@ -268,13 +269,22 @@ def _ai_act(state: GameState, p: Player) -> None:
     if to_call == 0:
         # Can check or bet
         if strength > 0.55 and roll < 0.5:
-            bet = min(MAX_BET, max(5, int(state.pot * (0.3 + 0.3 * roll))))
+            bet = min(MAX_BET, max(BET_INCREMENT, int(state.pot * (0.3 + 0.3 * roll) // BET_INCREMENT * BET_INCREMENT)))
+            bet = max(BET_INCREMENT, bet)  # at least $5
             bet = min(bet, p.stack)
-            _commit(p, bet, state)
-            state.current_bet = p.bet
-            p.acted = True
-            state.log.append(f"{p.name} bets ${bet}.")
-            state.last_action = f"{p.name} bets ${bet}."
+            # Snap to $5 increment
+            bet = (bet // BET_INCREMENT) * BET_INCREMENT
+            if bet < BET_INCREMENT:
+                # Can't afford minimum bet — check instead
+                p.acted = True
+                state.log.append(f"{p.name} checks.")
+                state.last_action = f"{p.name} checks."
+            else:
+                _commit(p, bet, state)
+                state.current_bet = p.bet
+                p.acted = True
+                state.log.append(f"{p.name} bets ${bet}.")
+                state.last_action = f"{p.name} bets ${bet}."
         else:
             p.acted = True
             state.log.append(f"{p.name} checks.")
@@ -285,8 +295,11 @@ def _ai_act(state: GameState, p: Player) -> None:
             p.acted = True
             state.log.append(f"{p.name} folds.")
             state.last_action = f"{p.name} folds."
-        elif strength > 0.7 and roll < 0.35 and p.stack > to_call + 5:
+        elif strength > 0.7 and roll < 0.35 and p.stack > to_call + BET_INCREMENT:
             raise_to = min(state.current_bet + MAX_BET, p.bet + p.stack)
+            # Snap to $5 increment
+            raise_to = (raise_to // BET_INCREMENT) * BET_INCREMENT
+            raise_to = max(state.current_bet + BET_INCREMENT, raise_to)
             _commit(p, raise_to - p.bet, state)
             state.current_bet = p.bet
             p.acted = True
@@ -364,6 +377,8 @@ def human_bet(state: GameState, amount: int) -> str:
         return "Not your turn."
     if amount > MAX_BET:
         return f"Max bet/raise is ${MAX_BET}."
+    if amount % BET_INCREMENT != 0:
+        return f"Bets must be in ${BET_INCREMENT} increments: 5, 10, 15, 20, 25."
     if amount <= state.current_bet:
         return f"Must bet above current bet (${state.current_bet}). Use `poker call`."
     to_add = amount - h.bet
