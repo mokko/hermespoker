@@ -24,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/poker call        # call the current bet
 .venv/bin/poker bet 10      # bet/raise to $10 (max $25)
 .venv/bin/poker fold        # fold
-.venv/bin/poker draw 0 2 4  # discard cards at positions 0, 2, 4
+.venv/bin/poker draw 1 3 5  # discard cards at positions 1, 3, 5
 .venv/bin/poker draw        # stand pat (keep all cards)
 .venv/bin/poker status      # show game state
 .venv/bin/poker hand        # show your hand
@@ -43,7 +43,7 @@ python3 -m venv .venv
 
 Tell your Hermes bot:
 - "start a poker game with Alice and Bob"
-- "check" / "call" / "bet 10" / "fold" / "draw 0 2"
+- "check" / "call" / "bet 10" / "fold" / "draw 1 3"
 
 Separate save files per Hermes profile via `POKER_SAVE` env var.
 

@@ -8,7 +8,7 @@ Usage:
   poker bet <amount>     — bet or raise to <amount> (max $25)
   poker fold             — fold the hand
   poker draw <indices>   — discard cards at 0-based indices (e.g. `poker draw 0 2 4`)
-                            `poker draw` with no args = stand pat
+                            `poker draw` with no args = stand pat (keep all)
   poker hand             — show your hand
 """
 
@@ -190,8 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     p_bet.add_argument("amount", type=int, help="Total bet amount for this round")
     p_bet.set_defaults(func=cmd_bet)
     sub.add_parser("fold", help="Fold the hand").set_defaults(func=cmd_fold)
-    p_draw = sub.add_parser("draw", help="Discard cards at 0-based indices (no args = stand pat)")
-    p_draw.add_argument("indices", nargs="*", type=int, help="Card indices to discard (0-4)")
+    p_draw = sub.add_parser("draw", help="Discard cards at 1-based positions (no args = stand pat / keep all)")
+    p_draw.add_argument("indices", nargs="*", type=int, help="Card positions to discard (1-5)")
     p_draw.set_defaults(func=cmd_draw)
     sub.add_parser("hand", help="Show your hand").set_defaults(func=cmd_hand)
 

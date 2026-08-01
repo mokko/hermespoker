@@ -398,24 +398,24 @@ def human_fold(state: GameState) -> str:
 
 
 def human_draw(state: GameState, indices: list[int]) -> str:
-    """Discard cards at *indices* (0-based) and draw replacements. Empty list = stand pat."""
+    """Discard cards at *indices* (1-based, 1-5) and draw replacements. Empty list = stand pat (keep all)."""
     h = state.human()
     if state.street != Street.DRAW:
         return "Not in draw phase."
     if state.players[state.to_act_idx] is not h:
         return f"Not your turn — {state.players[state.to_act_idx].name} to draw."
-    if len(indices) > 5 or any(i < 0 or i > 4 for i in indices):
-        return "Invalid card indices (0-4)."
+    if len(indices) > 5 or any(i < 1 or i > 5 for i in indices):
+        return "Invalid card positions (1-5)."
     if len(set(indices)) != len(indices):
-        return "Duplicate indices."
-    indices = sorted(set(indices), reverse=True)
-    discarded = [h.hand[i] for i in indices]
-    for i in indices:
+        return "Duplicate positions."
+    # Convert 1-based to 0-based, sort descending so pop() doesn't shift indices
+    zero_indices = sorted([i - 1 for i in set(indices)], reverse=True)
+    for i in zero_indices:
         h.hand.pop(i)
-    for _ in range(len(indices)):
+    for _ in range(len(zero_indices)):
         h.hand.append(state.deck.draw())
     h.discarded = True
-    n = len(indices)
+    n = len(zero_indices)
     if n == 0:
         state.log.append(f"{h.name} stands pat.")
         state.last_action = f"{h.name} stands pat."
